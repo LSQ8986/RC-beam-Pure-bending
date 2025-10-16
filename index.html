@@ -1,0 +1,1271 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钢筋混凝土梁受弯试验演示（2025）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+            display: block;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+        .control-panel {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        .demo-container {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            background: #f9f9f9;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .param-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .param-item {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.85em;
+        }
+        input[type="number"] {
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.85em;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 120px;
+        }
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        .failure-mode {
+            background: #e74c3c;
+        }
+        .failure-mode:hover {
+            background: #c0392b;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            max-width: 100%;
+            height: auto;
+        }
+        .result-panel {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            margin-top: 15px;
+        }
+        .result-item {
+            margin-bottom: 8px;
+            font-size: 0.85em;
+            display: flex;
+            justify-content: space-between;
+        }
+        .result-value {
+            font-weight: bold;
+            color: #2980b9;
+        }
+        .failure-indicator {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .status-indicator {
+            padding: 8px;
+            border-radius: 5px;
+            background: #f8f9fa;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .progress-container {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f1c40f, #e74c3c);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .theory {
+            padding: 15px;
+            background: #eaf2f8;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .param-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .param-group {
+                grid-template-columns: 1fr;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>钢筋混凝土梁受弯试验演示（2025）</h1>
+            <p class="subtitle">混凝土结构设计原理教学工具 by 林思奇</p>
+        </header>
+
+        <div class="control-panel">
+            <h2>试验参数设置</h2>
+            
+            <div class="param-group">
+                <div class="param-item">
+                    <label for="beamWidth">梁宽度 b (mm)</label>
+                    <input type="number" id="beamWidth" min="150" max="500" value="250">
+                </div>
+                <div class="param-item">
+                    <label for="beamHeight">梁高度 h (mm)</label>
+                    <input type="number" id="beamHeight" min="300" max="1000" value="500">
+                </div>
+                <div class="param-item">
+                    <label for="concreteStrength">混凝土 fc (MPa)</label>
+                    <input type="number" id="concreteStrength" min="9.6" max="80" value="14.3" step="0.1">
+                </div>
+                <div class="param-item">
+                    <label for="steelStrength">钢筋 fy (MPa)</label>
+                    <input type="number" id="steelStrength" min="200" max="800" value="360">
+                </div>
+            </div>
+            
+            <div class="param-group">
+                <div class="param-item">
+                    <label for="steelDiam1">底部纵筋 d1 (mm)</label>
+                    <input type="number" id="steelDiam1" min="10" max="32" value="20">
+                </div>
+                <div class="param-item">
+                    <label for="steelCount1">根数 n1</label>
+                    <input type="number" id="steelCount1" min="1" max="6" value="3">
+                </div>
+                <div class="param-item">
+                    <label for="steelDiam2">底部纵筋 d2 (mm)</label>
+                    <input type="number" id="steelDiam2" min="0" max="32" value="0">
+                </div>
+                <div class="param-item">
+                    <label for="steelCount2">根数 n2</label>
+                    <input type="number" id="steelCount2" min="0" max="6" value="0">
+                </div>
+            </div>
+            
+            <div class="param-group">
+                <div class="param-item">
+                    <label for="compressSteelDiam1">顶部纵筋 d1' (mm)</label>
+                    <input type="number" id="compressSteelDiam1" min="0" max="32" value="0">
+                </div>
+                <div class="param-item">
+                    <label for="compressSteelCount1">根数 n1'</label>
+                    <input type="number" id="compressSteelCount1" min="0" max="6" value="0">
+                </div>
+                <div class="param-item">
+                    <label for="compressSteelDiam2">顶部纵筋 d2' (mm)</label>
+                    <input type="number" id="compressSteelDiam2" min="0" max="32" value="0">
+                </div>
+                <div class="param-item">
+                    <label for="compressSteelCount2">根数 n2'</label>
+                    <input type="number" id="compressSteelCount2" min="0" max="6" value="0">
+                </div>
+            </div>
+            
+            <div class="param-group">
+                <div class="param-item">
+                    <label for="compressSteelStrength">受压钢筋 fy' (MPa)</label>
+                    <input type="number" id="compressSteelStrength" min="200" max="800" value="360">
+                </div>
+                <div class="param-item">
+                    <label for="stirrupDiam">箍筋直径 dg (mm)</label>
+                    <input type="number" id="stirrupDiam" min="6" max="16" value="8">
+                </div>
+                <div class="param-item">
+                    <label for="coverThickness">保护层厚度 c (mm)</label>
+                    <input type="number" id="coverThickness" min="15" max="50" value="20">
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button id="startTest">开始试验</button>
+                <button id="pauseTest">暂停试验</button>
+                <button id="resetTest">重置试验</button>
+                <button id="showFailure" class="failure-mode">显示破坏模式</button>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="status-indicator">
+                <span>当前状态: </span>
+                <span id="statusText">未加载</span>
+            </div>
+        </div>
+
+        <div class="demo-container">
+            <canvas id="beamCanvas" width="700" height="450"></canvas>
+            <div class="result-panel">
+                <h3>计算结果</h3>
+                <div class="result-item">
+                    <span>承载力 Mu:</span>
+                    <span id="capacityValue" class="result-value">0 kN·m</span>
+                </div>
+                <div class="result-item">
+                    <span>相对受压区高度 ξ:</span>
+                    <span id="xiValue" class="result-value">0</span>
+                </div>
+                <div class="result-item">
+                    <span>界限相对受压区高度 ξb:</span>
+                    <span id="xiBValue" class="result-value">0.518</span>
+                </div>
+                <div class="result-item">
+                    <span>实际配筋面积 As:</span>
+                    <span id="asValue" class="result-value">0 mm²</span>
+                </div>
+                <div class="result-item">
+                    <span>最小配筋面积 Asmin:</span>
+                    <span id="asMinValue" class="result-value">0 mm²</span>
+                </div>
+                <div class="result-item">
+                    <span>破坏过程与模式:</span>
+                    <span id="processDescription" class="result-value">未计算</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="theory">
+            
+            <h2>破坏模式</h2>
+            <ul>
+                <li><strong>适筋破坏</strong>：受拉钢筋屈服，然后受压区混凝土压坏，破坏过程有明显预兆，属于延性破坏。</li>
+                <li><strong>超筋破坏</strong>：混凝土压碎，而受拉钢筋未屈服，破坏过程无明显预兆，属于脆性破坏。</li>
+                <li><strong>少筋破坏</strong>：混凝土一开裂钢筋即屈服，破坏过程无明显预兆，属于脆性破坏。</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 获取Canvas和上下文
+        const beamCanvas = document.getElementById('beamCanvas');
+        const beamCtx = beamCanvas.getContext('2d');
+        
+        // 获取输入元素
+        const beamWidthInput = document.getElementById('beamWidth');
+        const beamHeightInput = document.getElementById('beamHeight');
+        const concreteStrengthInput = document.getElementById('concreteStrength');
+        const steelStrengthInput = document.getElementById('steelStrength');
+        const steelDiam1Input = document.getElementById('steelDiam1');
+        const steelCount1Input = document.getElementById('steelCount1');
+        const steelDiam2Input = document.getElementById('steelDiam2');
+        const steelCount2Input = document.getElementById('steelCount2');
+        const compressSteelDiam1Input = document.getElementById('compressSteelDiam1');
+        const compressSteelCount1Input = document.getElementById('compressSteelCount1');
+        const compressSteelDiam2Input = document.getElementById('compressSteelDiam2');
+        const compressSteelCount2Input = document.getElementById('compressSteelCount2');
+        const compressSteelStrengthInput = document.getElementById('compressSteelStrength');
+        const stirrupDiamInput = document.getElementById('stirrupDiam');
+        const coverThicknessInput = document.getElementById('coverThickness');
+        const startTestBtn = document.getElementById('startTest');
+        const pauseTestBtn = document.getElementById('pauseTest');
+        const resetTestBtn = document.getElementById('resetTest');
+        const showFailureBtn = document.getElementById('showFailure');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        
+        // 获取结果显示元素
+        const capacityValueElement = document.getElementById('capacityValue');
+        const xiValueElement = document.getElementById('xiValue');
+        const xiBValueElement = document.getElementById('xiBValue');
+        const asValueElement = document.getElementById('asValue');
+        const asMinValueElement = document.getElementById('asMinValue');
+        const processDescriptionElement = document.getElementById('processDescription');
+        
+        // 梁的参数
+        let beam = {
+            width: 250,
+            height: 500,
+            length: 6000, // 长度为高度的12倍
+            concreteStrength: 14.3,
+            steelStrength: 360,
+            steelDiam1: 20,
+            steelCount1: 3,
+            steelDiam2: 0,
+            steelCount2: 0,
+            compressSteelDiam1: 0, // 修改为0
+            compressSteelCount1: 0, // 修改为0
+            compressSteelDiam2: 0,
+            compressSteelCount2: 0,
+            compressSteelStrength: 360,
+            stirrupDiam: 8,
+            coverThickness: 20,
+            load: 0,
+            maxLoad: 100,
+            cracks: [],
+            crushedZones: [],
+            failure: false,
+            animationId: null,
+            paused: false,
+            failureMode: "未计算",
+            xi: 0,
+            xi_b: 0.518,
+            As: 0,
+            As_min: 0,
+            Mu: 0,
+            processDescription: "未计算",
+            // 新增属性：控制加载速度
+            loadSpeed: 0.5,
+            // 新增属性：控制最大挠度
+            maxDeflection: 30
+        };
+        
+        // 初始化
+        function init() {
+            // 设置初始值
+            beamWidthInput.value = beam.width;
+            beamHeightInput.value = beam.height;
+            concreteStrengthInput.value = beam.concreteStrength;
+            steelStrengthInput.value = beam.steelStrength;
+            steelDiam1Input.value = beam.steelDiam1;
+            steelCount1Input.value = beam.steelCount1;
+            steelDiam2Input.value = beam.steelDiam2;
+            steelCount2Input.value = beam.steelCount2;
+            compressSteelDiam1Input.value = beam.compressSteelDiam1;
+            compressSteelCount1Input.value = beam.compressSteelCount1;
+            compressSteelDiam2Input.value = beam.compressSteelDiam2;
+            compressSteelCount2Input.value = beam.compressSteelCount2;
+            compressSteelStrengthInput.value = beam.compressSteelStrength;
+            stirrupDiamInput.value = beam.stirrupDiam;
+            coverThicknessInput.value = beam.coverThickness;
+            
+            // 添加事件监听器
+            startTestBtn.addEventListener('click', startTest);
+            pauseTestBtn.addEventListener('click', pauseTest);
+            resetTestBtn.addEventListener('click', resetTest);
+            showFailureBtn.addEventListener('click', showFailureMode);
+            
+            // 绘制初始梁
+            drawBeam();
+        }
+        
+        // 从输入框更新梁参数
+        function updateBeamFromInputs() {
+            beam.width = parseFloat(beamWidthInput.value) || 250;
+            beam.height = parseFloat(beamHeightInput.value) || 500;
+            beam.length = beam.height * 12; // 长度为高度的12倍
+            beam.concreteStrength = parseFloat(concreteStrengthInput.value) || 14.3;
+            beam.steelStrength = parseFloat(steelStrengthInput.value) || 360;
+            beam.steelDiam1 = parseFloat(steelDiam1Input.value) || 20;
+            beam.steelCount1 = parseFloat(steelCount1Input.value) || 3;
+            beam.steelDiam2 = parseFloat(steelDiam2Input.value) || 0;
+            beam.steelCount2 = parseFloat(steelCount2Input.value) || 0;
+            beam.compressSteelDiam1 = parseFloat(compressSteelDiam1Input.value) || 0;
+            beam.compressSteelCount1 = parseFloat(compressSteelCount1Input.value) || 0;
+            beam.compressSteelDiam2 = parseFloat(compressSteelDiam2Input.value) || 0;
+            beam.compressSteelCount2 = parseFloat(compressSteelCount2Input.value) || 0;
+            beam.compressSteelStrength = parseFloat(compressSteelStrengthInput.value) || 360;
+            beam.stirrupDiam = parseFloat(stirrupDiamInput.value) || 8;
+            beam.coverThickness = parseFloat(coverThicknessInput.value) || 20;
+        }
+        
+        // 计算界限相对受压区高度ξb
+        function calculateXib() {
+            const ecu = 0.0033;
+            const Es = 200000;
+            const bta = 0.8;
+            
+            beam.xi_b = bta / (1 + beam.steelStrength / (ecu * Es));
+            xiBValueElement.textContent = beam.xi_b.toFixed(3);
+        }
+        
+        // 计算承载力
+        function calculateCapacity() {
+            // 计算受拉钢筋总面积
+            const As1 = Math.PI * Math.pow(beam.steelDiam1 / 2, 2);
+            const As2 = Math.PI * Math.pow(beam.steelDiam2 / 2, 2);
+            beam.As = beam.steelCount1 * As1 + beam.steelCount2 * As2;
+            
+            // 计算受压钢筋总面积
+            const As1_prime = Math.PI * Math.pow(beam.compressSteelDiam1 / 2, 2);
+            const As2_prime = Math.PI * Math.pow(beam.compressSteelDiam2 / 2, 2);
+            const As_prime = beam.compressSteelCount1 * As1_prime + beam.compressSteelCount2 * As2_prime;
+            
+            // 计算as和as' (钢筋中心到梁边缘的距离)
+            const h = beam.height;
+            const as = beam.coverThickness + beam.stirrupDiam + beam.steelDiam1 / 2;
+            const as_prime = beam.coverThickness + beam.stirrupDiam + (beam.compressSteelDiam1 > 0 ? beam.compressSteelDiam1 / 2 : 0);
+            
+            // 计算h0
+            const h0 = beam.height - as;
+            
+            // 计算ft
+            const ft = 0.2795 * Math.pow(beam.concreteStrength, 0.6126);
+            
+            // 计算最小配筋面积Asmin
+            const rmin = Math.max(0.45 * ft / beam.steelStrength, 0.002);
+            beam.As_min = rmin * beam.width * beam.height;
+            
+            // 计算相对受压区高度ξ
+            beam.xi = (beam.steelStrength * beam.As - beam.compressSteelStrength * As_prime) / 
+                     (1.0 * beam.concreteStrength * beam.width * h0);
+            
+            // 计算界限相对受压区高度ξb
+            calculateXib();
+            
+            // 判断破坏模式
+            if (beam.As < beam.As_min) {
+                beam.failureMode = "少筋破坏";
+                beam.processDescription = "混凝土一开裂钢筋即屈服 → 少筋破坏";
+                // 少筋破坏加载速度更快，最大挠度更大
+                beam.loadSpeed = 1.5;
+                beam.maxDeflection = 40;
+            } else if (beam.xi <= beam.xi_b) {
+                beam.failureMode = "适筋破坏";
+                beam.processDescription = "裂缝出现并不断开展 → 钢筋屈服 → 混凝土压碎 → 适筋破坏";
+                // 适筋破坏正常速度，正常挠度
+                beam.loadSpeed = 0.5;
+                beam.maxDeflection = 30;
+            } else {
+                beam.failureMode = "超筋破坏";
+                beam.processDescription = "裂缝出现 → 混凝土压碎而钢筋未屈服 → 超筋破坏";
+                // 超筋破坏加载速度较慢，最大挠度较小
+                beam.loadSpeed = 0.3;
+                beam.maxDeflection = 20;
+            }
+            
+            // 计算承载力Mu
+            if (beam.failureMode === "少筋破坏") {
+                beam.Mu = 7/24 * ft * 1.4 * beam.width * Math.pow(beam.height, 2) / 1000000;
+            } else if (beam.failureMode === "超筋破坏") {
+                const alphsb = beam.xi_b * (1 - beam.xi_b / 2);
+                beam.Mu = (alphsb * 1.0 * beam.concreteStrength * beam.width * Math.pow(h0, 2) + 
+                         beam.compressSteelStrength * As_prime * (h0 - as_prime)) / 1000000;
+            } else {
+                const alphs = beam.xi * (1 - beam.xi / 2);
+                beam.Mu = (alphs * 1.0 * beam.concreteStrength * beam.width * Math.pow(h0, 2) + 
+                         beam.compressSteelStrength * As_prime * (h0 - as_prime)) / 1000000;
+            }
+            
+            // 更新结果显示
+            updateResults();
+        }
+        
+        // 更新结果显示
+        function updateResults() {
+            capacityValueElement.textContent = beam.Mu.toFixed(2) + " kN·m";
+            xiValueElement.textContent = beam.xi.toFixed(3);
+            asValueElement.textContent = beam.As.toFixed(0) + " mm²";
+            asMinValueElement.textContent = beam.As_min.toFixed(0) + " mm²";
+            
+            processDescriptionElement.textContent = beam.processDescription;
+            
+            if (beam.failureMode === "适筋破坏" || beam.failureMode === "超筋破坏" || beam.failureMode === "少筋破坏") {
+                processDescriptionElement.className = "result-value failure-indicator";
+            } else {
+                processDescriptionElement.className = "result-value";
+            }
+        }
+        
+        // 更新状态文本
+        function updateStatus() {
+            if (beam.load === 0) {
+                statusText.textContent = "未加载";
+                statusText.style.color = "#2c3e50";
+            } else if (beam.load < 25) {
+                statusText.textContent = "弹性阶段";
+                statusText.style.color = "#27ae60";
+            } else if (beam.load < 70) {
+                // 根据破坏模式显示不同的状态
+                if (beam.failureMode === "少筋破坏") {
+                    statusText.textContent = "裂缝出现 → 钢筋屈服";
+                    statusText.style.color = "#e74c3c";
+                } else {
+                    statusText.textContent = "带裂缝工作";
+                    statusText.style.color = "#f39c12";
+                }
+            } else if (beam.load < 100) {
+                // 根据破坏模式显示不同的状态
+                if (beam.failureMode === "超筋破坏") {
+                    statusText.textContent = "混凝土压碎（钢筋未屈服）";
+                    statusText.style.color = "#e67e22";
+                } else if (beam.failureMode === "少筋破坏") {
+                    statusText.textContent = "钢筋屈服 → 梁已破坏";
+                    statusText.style.color = "#e74c3c";
+                } else {
+                    statusText.textContent = "钢筋屈服";
+                    statusText.style.color = "#e67e22";
+                }
+            } else {
+                if (beam.failureMode === "少筋破坏") {
+                    statusText.textContent = "钢筋屈服 → 梁已破坏";
+                } else {
+                    statusText.textContent = "混凝土压碎 - 已破坏";
+                }
+                statusText.style.color = "#e74c3c";
+                beam.failure = true;
+            }
+            
+            // 更新进度条
+            progressBar.style.width = beam.load + '%';
+        }
+        
+        // 开始试验
+        function startTest() {
+            if (beam.animationId) {
+                cancelAnimationFrame(beam.animationId);
+            }
+            
+            // 更新参数
+            updateBeamFromInputs();
+            
+            // 计算承载力
+            calculateCapacity();
+            
+            // 开始动画
+            beam.paused = false;
+            animateTest();
+        }
+        
+        // 暂停试验
+        function pauseTest() {
+            beam.paused = true;
+            if (beam.animationId) {
+                cancelAnimationFrame(beam.animationId);
+                beam.animationId = null;
+            }
+        }
+        
+        // 重置试验
+        function resetTest() {
+            pauseTest();
+            beam.load = 0;
+            beam.cracks = [];
+            beam.crushedZones = [];
+            beam.failure = false;
+            beam.loadSpeed = 0.5;
+            beam.maxDeflection = 30;
+            
+            updateBeam();
+            updateStatus();
+        }
+        
+        // 显示破坏模式
+        function showFailureMode() {
+            pauseTest();
+            beam.load = 100;
+            beam.failure = true;
+            
+            // 更新参数
+            updateBeamFromInputs();
+            
+            // 计算承载力
+            calculateCapacity();
+            
+            updateBeam();
+            updateStatus();
+        }
+        
+        // 动画循环
+        function animateTest() {
+            if (beam.paused) return;
+            
+            // 根据破坏模式调整加载速度
+            beam.load += beam.loadSpeed;
+            
+            if (beam.load > beam.maxLoad) {
+                beam.load = beam.maxLoad;
+                beam.failure = true;
+            }
+            
+            // 少筋破坏的特殊处理：一旦出现裂缝(25%)，立即跳到屈服状态(70%)
+            if (beam.failureMode === "少筋破坏" && beam.load > 25 && beam.load < 70) {
+                beam.load = 70;
+            }
+            
+            updateBeam();
+            updateStatus();
+            
+            if (!beam.paused && beam.load < beam.maxLoad) {
+                beam.animationId = requestAnimationFrame(animateTest);
+            }
+        }
+        
+        // 更新梁的绘制
+        function updateBeam() {
+            drawBeam();
+            
+            // 根据荷载大小添加裂缝
+            if (beam.load > 25 && beam.cracks.length < 15 && Math.random() < 0.5) {
+                addCrack();
+            }
+            
+            // 钢筋屈服后添加压碎区域（少筋破坏不添加压碎区域）
+            if (beam.load > 80 && beam.crushedZones.length < 8 && beam.failureMode !== "少筋破坏") {
+                addCrushedZone();
+            }
+            
+            // 绘制荷载和变形
+            drawLoad();
+            
+            // 绘制破坏过程标注
+            drawProcessAnnotations();
+            
+            // 如果梁已破坏，显示破坏信息
+            if (beam.failure) {
+                drawFailure();
+            }
+        }
+        
+        // 绘制梁
+        function drawBeam() {
+            beamCtx.clearRect(0, 0, beamCanvas.width, beamCanvas.height);
+            
+            // 调整画布大小以适应梁的长度
+            const scaleFactor = Math.min(1, beamCanvas.width / beam.length);
+            const scaledLength = beam.length * scaleFactor;
+            const scaledHeight = beam.height * scaleFactor;
+            const scaledWidth = beam.width * scaleFactor;
+            
+            // 绘制梁体
+            const beamX = (beamCanvas.width - scaledLength) / 2;
+            const beamY = (beamCanvas.height - scaledHeight) / 2;
+            
+            // 绘制支座
+            drawSupports(beamX, beamY, scaledLength, scaledHeight);
+            
+            // 只有在有变形时才绘制梁体
+            if (beam.load > 0) {
+                // 绘制变形后的梁体
+                drawDeformedBeam(beamX, beamY, scaledLength, scaledHeight);
+                
+                // 绘制钢筋
+                drawReinforcement(beamX, beamY, scaledLength, scaledHeight, scaledWidth);
+                
+                // 绘制裂缝
+                drawCracks(beamX, beamY, scaledLength, scaledHeight);
+                
+                // 绘制压碎区域（少筋破坏不绘制压碎区域）
+                if (beam.failureMode !== "少筋破坏") {
+                    drawCrushedZones(beamX, beamY, scaledLength, scaledHeight);
+                }
+            } else {
+                // 绘制初始梁体（无变形）- 只显示轮廓
+                beamCtx.strokeStyle = '#b8b8b8';
+                beamCtx.lineWidth = 2;
+                beamCtx.strokeRect(beamX, beamY, scaledLength, scaledHeight);
+                
+                // 绘制钢筋
+                drawReinforcement(beamX, beamY, scaledLength, scaledHeight, scaledWidth);
+            }
+        }
+        
+        // 绘制支座
+        function drawSupports(beamX, beamY, length, height) {
+            // 左支座（固定铰支座）
+            const supportWidth = 30;
+            const supportHeight = 20;
+            
+            beamCtx.fillStyle = '#7f8c8d';
+            
+            // 绘制支座底座
+            beamCtx.fillRect(beamX - supportWidth/2, beamY + height, supportWidth, supportHeight);
+            
+            // 绘制铰接符号
+            beamCtx.beginPath();
+            beamCtx.arc(beamX, beamY + height, 6, 0, Math.PI * 2);
+            beamCtx.fillStyle = '#2c3e50';
+            beamCtx.fill();
+            
+            // 右支座（滚动铰支座）
+            // 绘制支座底座
+            beamCtx.fillRect(beamX + length - supportWidth/2, beamY + height, supportWidth, supportHeight);
+            
+            // 绘制滚动支座符号
+            beamCtx.beginPath();
+            beamCtx.arc(beamX + length, beamY + height, 6, 0, Math.PI * 2);
+            beamCtx.fill();
+            
+            // 绘制滚动支座的滚轴
+            beamCtx.beginPath();
+            beamCtx.moveTo(beamX + length - 8, beamY + height + 5);
+            beamCtx.lineTo(beamX + length + 8, beamY + height + 5);
+            beamCtx.strokeStyle = '#2c3e50';
+            beamCtx.lineWidth = 2;
+            beamCtx.stroke();
+        }
+        
+        // 计算梁的变形曲线
+        function getDeflectionCurve(x, beamX, scaledLength) {
+            // 简支梁受集中荷载的变形曲线
+            const relativeX = (x - beamX) / scaledLength;
+            const center = 0.5;
+            
+            if (relativeX <= center) {
+                return beam.maxDeflection * (3 * Math.pow(relativeX, 2) - 2 * Math.pow(relativeX, 3));
+            } else {
+                return beam.maxDeflection * (3 * Math.pow(1 - relativeX, 2) - 2 * Math.pow(1 - relativeX, 3));
+            }
+        }
+        
+        // 绘制变形梁体
+        function drawDeformedBeam(beamX, beamY, length, height) {
+            const deflectionFactor = beam.load / beam.maxLoad;
+            
+            // 绘制变形后的梁体
+            beamCtx.fillStyle = '#b8b8b8';
+            
+            beamCtx.beginPath();
+            
+            // 绘制梁顶部的变形曲线
+            for (let i = 0; i <= length; i += 5) {
+                const x = beamX + i;
+                const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                const y = beamY + yOffset;
+                
+                if (i === 0) {
+                    beamCtx.moveTo(x, y);
+                } else {
+                    beamCtx.lineTo(x, y);
+                }
+            }
+            
+            // 绘制梁底部的变形曲线
+            for (let i = length; i >= 0; i -= 5) {
+                const x = beamX + i;
+                const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                const y = beamY + height + yOffset;
+                
+                beamCtx.lineTo(x, y);
+            }
+            
+            beamCtx.closePath();
+            beamCtx.fill();
+            
+            // 绘制混凝土纹理
+            drawDeformedConcreteTexture(beamX, beamY, length, height, deflectionFactor);
+        }
+        
+        // 绘制变形后的混凝土纹理
+        function drawDeformedConcreteTexture(beamX, beamY, length, height, deflectionFactor) {
+            beamCtx.fillStyle = '#a0a0a0';
+            for (let i = 0; i < 50; i++) {
+                const x = beamX + Math.random() * length;
+                const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                const y = beamY + yOffset + Math.random() * height;
+                const size = 1 + Math.random() * 3;
+                beamCtx.fillRect(x, y, size, size);
+            }
+        }
+        
+        // 绘制钢筋
+        function drawReinforcement(beamX, beamY, length, height, width) {
+            // 计算变形因子
+            const deflectionFactor = beam.load / beam.maxLoad;
+            
+            // 计算钢筋位置（距离梁上下边缘1/8h处）
+            const h = height;
+            const topRebarY = beamY + h/8;
+            const bottomRebarY = beamY + height - h/8;
+            
+            // 计算钢筋间距
+            const rebarSpacing = (width - 2 * beam.coverThickness - 2 * beam.stirrupDiam) / 3;
+            
+            // 绘制底部主钢筋
+            beamCtx.strokeStyle = '#3498db';
+            
+            // 绘制第一种直径的底部钢筋
+            if (beam.steelCount1 > 0) {
+                beamCtx.lineWidth = Math.max(2, beam.steelDiam1 / 5); // 底部钢筋较粗
+                
+                for (let i = 0; i < beam.steelCount1; i++) {
+                    const xPos = beamX + beam.coverThickness + beam.stirrupDiam + (i + 1) * rebarSpacing;
+                    
+                    // 绘制随梁变形的钢筋
+                    beamCtx.beginPath();
+                    for (let x = beamX + beam.coverThickness; x <= beamX + length - beam.coverThickness; x += 5) {
+                        const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                        const yPos = bottomRebarY + yOffset;
+                        
+                        if (x === beamX + beam.coverThickness) {
+                            beamCtx.moveTo(x, yPos);
+                        } else {
+                            beamCtx.lineTo(x, yPos);
+                        }
+                    }
+                    beamCtx.stroke();
+                }
+            }
+            
+            // 绘制第二种直径的底部钢筋
+            if (beam.steelCount2 > 0 && beam.steelDiam2 > 0) {
+                beamCtx.lineWidth = Math.max(2, beam.steelDiam2 / 5); // 底部钢筋较粗
+                
+                for (let i = 0; i < beam.steelCount2; i++) {
+                    const xPos = beamX + beam.coverThickness + beam.stirrupDiam + (i + 1) * rebarSpacing;
+                    
+                    // 绘制随梁变形的钢筋
+                    beamCtx.beginPath();
+                    for (let x = beamX + beam.coverThickness; x <= beamX + length - beam.coverThickness; x += 5) {
+                        const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                        const yPos = bottomRebarY - 10 + yOffset;
+                        
+                        if (x === beamX + beam.coverThickness) {
+                            beamCtx.moveTo(x, yPos);
+                        } else {
+                            beamCtx.lineTo(x, yPos);
+                        }
+                    }
+                    beamCtx.stroke();
+                }
+            }
+            
+            // 绘制受压钢筋（顶部钢筋）- 只在有配置时才绘制
+            if ((beam.compressSteelCount1 > 0 && beam.compressSteelDiam1 > 0) || 
+                (beam.compressSteelCount2 > 0 && beam.compressSteelDiam2 > 0)) {
+                beamCtx.strokeStyle = '#e74c3c';
+                
+                // 绘制第一种直径的顶部钢筋
+                if (beam.compressSteelCount1 > 0 && beam.compressSteelDiam1 > 0) {
+                    beamCtx.lineWidth = Math.max(1.5, beam.compressSteelDiam1 / 8); // 顶部钢筋较细
+                    
+                    for (let i = 0; i < beam.compressSteelCount1; i++) {
+                        const xPos = beamX + beam.coverThickness + beam.stirrupDiam + (i + 1) * rebarSpacing;
+                        
+                        // 绘制随梁变形的钢筋
+                        beamCtx.beginPath();
+                        for (let x = beamX + beam.coverThickness; x <= beamX + length - beam.coverThickness; x += 5) {
+                            const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                            const yPos = topRebarY + yOffset;
+                            
+                            if (x === beamX + beam.coverThickness) {
+                                beamCtx.moveTo(x, yPos);
+                            } else {
+                                beamCtx.lineTo(x, yPos);
+                            }
+                        }
+                        beamCtx.stroke();
+                    }
+                }
+                
+                // 绘制第二种直径的顶部钢筋
+                if (beam.compressSteelCount2 > 0 && beam.compressSteelDiam2 > 0) {
+                    beamCtx.lineWidth = Math.max(1.5, beam.compressSteelDiam2 / 8); // 顶部钢筋较细
+                    
+                    for (let i = 0; i < beam.compressSteelCount2; i++) {
+                        const xPos = beamX + beam.coverThickness + beam.stirrupDiam + (i + 1) * rebarSpacing;
+                        
+                        // 绘制随梁变形的钢筋
+                        beamCtx.beginPath();
+                        for (let x = beamX + beam.coverThickness; x <= beamX + length - beam.coverThickness; x += 5) {
+                            const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                            const yPos = topRebarY + 10 + yOffset;
+                            
+                            if (x === beamX + beam.coverThickness) {
+                                beamCtx.moveTo(x, yPos);
+                            } else {
+                                beamCtx.lineTo(x, yPos);
+                            }
+                        }
+                        beamCtx.stroke();
+                    }
+                }
+            }
+            
+            // 绘制箍筋
+            drawStirrups(beamX, beamY, length, height, width, deflectionFactor);
+        }
+        
+        // 绘制箍筋
+        function drawStirrups(beamX, beamY, length, height, width, deflectionFactor) {
+            beamCtx.strokeStyle = '#2ecc71';
+            beamCtx.lineWidth = Math.max(1, beam.stirrupDiam / 10);
+            
+            const stirrupSpacing = 100; // 箍筋间距
+            
+            // 绘制箍筋（简化表示，每隔一定间距绘制）
+            for (let x = beamX + beam.coverThickness; x <= beamX + length - beam.coverThickness; x += stirrupSpacing) {
+                const yOffset = getDeflectionCurve(x, beamX, length) * deflectionFactor;
+                
+                // 箍筋顶部位置
+                const topY = beamY + beam.coverThickness + yOffset;
+                // 箍筋底部位置
+                const bottomY = beamY + height - beam.coverThickness + yOffset;
+                
+                beamCtx.beginPath();
+                beamCtx.moveTo(x, topY);
+                beamCtx.lineTo(x, bottomY);
+                beamCtx.stroke();
+            }
+        }
+        
+        // 绘制荷载
+        function drawLoad() {
+            const scaleFactor = Math.min(1, beamCanvas.width / beam.length);
+            const scaledLength = beam.length * scaleFactor;
+            const scaledHeight = beam.height * scaleFactor;
+            
+            const beamX = (beamCanvas.width - scaledLength) / 2;
+            const beamY = (beamCanvas.height - scaledHeight) / 2;
+            const loadX = beamX + scaledLength / 2;
+            
+            // 计算变形后的梁顶部位置
+            const deflectionFactor = beam.load / beam.maxLoad;
+            const yOffset = getDeflectionCurve(loadX, beamX, scaledLength) * deflectionFactor;
+            const deformedTopY = beamY + yOffset;
+            
+            // 绘制荷载箭头（向下）
+            beamCtx.beginPath();
+            beamCtx.moveTo(loadX, 30);
+            beamCtx.lineTo(loadX, deformedTopY);
+            beamCtx.lineWidth = 2;
+            beamCtx.strokeStyle = '#2c3e50';
+            beamCtx.stroke();
+            
+            // 绘制箭头头部（向下）
+            beamCtx.beginPath();
+            beamCtx.moveTo(loadX, deformedTopY);
+            beamCtx.lineTo(loadX - 8, deformedTopY - 12);
+            beamCtx.lineTo(loadX + 8, deformedTopY - 12);
+            beamCtx.closePath();
+            beamCtx.fillStyle = '#2c3e50';
+            beamCtx.fill();
+            
+            // 绘制荷载值
+            beamCtx.fillStyle = '#2c3e50';
+            beamCtx.font = 'bold 14px Arial';
+            beamCtx.fillText(`${beam.load.toFixed(1)}%`, loadX - 15, 25);
+        }
+        
+        // 添加裂缝
+        function addCrack() {
+            const scaleFactor = Math.min(1, beamCanvas.width / beam.length);
+            const scaledLength = beam.length * scaleFactor;
+            const scaledHeight = beam.height * scaleFactor;
+            
+            const beamX = (beamCanvas.width - scaledLength) / 2;
+            const beamY = (beamCanvas.height - scaledHeight) / 2;
+            
+            // 计算变形因子
+            const deflectionFactor = beam.load / beam.maxLoad;
+            
+            // 少筋破坏只生成一条跨中裂缝
+            if (beam.failureMode === "少筋破坏") {
+                if (beam.cracks.length >= 1) return;
+                
+                // 生成跨中裂缝
+                const centerX = beamX + scaledLength / 2;
+                
+                // 计算裂缝起始点（从变形后的梁底部开始）
+                const yOffset = getDeflectionCurve(centerX, beamX, scaledLength) * deflectionFactor;
+                const crackY = beamY + scaledHeight + yOffset;
+                
+                // 裂缝长度
+                const length = scaledHeight * 0.8;
+                const width = 2 + (beam.load / beam.maxLoad) * 3;
+                
+                beam.cracks.push({
+                    x: centerX,
+                    y: crackY,
+                    length: length,
+                    width: width,
+                    angle: -Math.PI/2, // 垂直向上
+                    isMain: true
+                });
+            } else {
+                // 其他破坏模式生成多条裂缝
+                const centerX = beamX + scaledLength / 2;
+                
+                // 生成裂缝位置，越靠近中间概率越高
+                let crackX;
+                // 使用正态分布生成裂缝位置，集中在跨中
+                const standardNormal = Math.sqrt(-2.0 * Math.log(Math.random())) * Math.cos(2.0 * Math.PI * Math.random());
+                const normalX = standardNormal * (scaledLength / 12) + centerX;
+                
+                // 确保裂缝在梁范围内
+                crackX = Math.max(beamX + 10, Math.min(beamX + scaledLength - 10, normalX));
+                
+                // 计算裂缝起始点（从变形后的梁底部开始）
+                const yOffset = getDeflectionCurve(crackX, beamX, scaledLength) * deflectionFactor;
+                const crackY = beamY + scaledHeight + yOffset;
+                
+                // 计算裂缝宽度和长度（靠近中间更大）
+                const distanceFromCenter = Math.abs(crackX - centerX) / (scaledLength / 2);
+                const centerFactor = 1 - distanceFromCenter; // 越靠近中心，值越大
+                
+                // 裂缝最大长度为梁高的2/3（距离顶部1/3h处）
+                const maxCrackLength = scaledHeight * 2/3;
+                
+                // 裂缝长度随机，但不超过最大长度
+                const length = Math.min(maxCrackLength, 
+                    0 + centerFactor*20 + Math.random()* scaledHeight*0.4);
+                    
+                const width = 0.5 + centerFactor * 1.5 + (beam.load / beam.maxLoad) * 2;
+                
+                beam.cracks.push({
+                    x: crackX,
+                    y: crackY,
+                    length: length,
+                    width: width,
+                    angle: -Math.PI/2 + (Math.random() - 0.5) * Math.PI/6 * (1 - centerFactor), // 主要垂直向上
+                    isMain: centerFactor > 0.8
+                });
+            }
+        }
+        
+        // 绘制裂缝
+        function drawCracks(beamX, beamY, length, height) {
+            const deflectionFactor = beam.load / beam.maxLoad;
+            
+            beam.cracks.forEach(crack => {
+                // 计算裂缝起始点（从变形后的梁底部开始）
+                const startYOffset = getDeflectionCurve(crack.x, beamX, length) * deflectionFactor;
+                const startY = beamY + height + startYOffset;
+                
+                // 计算裂缝终点
+                const endX = crack.x + Math.cos(crack.angle) * crack.length;
+                const endY = startY + Math.sin(crack.angle) * crack.length;
+                
+                // 确保裂缝不会延伸到梁外部（最长到距离梁顶面1/3h处）
+                const maxY = beamY + height * 2/3 + getDeflectionCurve(endX, beamX, length) * deflectionFactor;
+                const clampedEndY = Math.min(endY, maxY);
+                
+                // 绘制裂缝
+                beamCtx.strokeStyle = crack.isMain ? '#000' : '#444';
+                beamCtx.lineWidth = crack.width;
+                beamCtx.beginPath();
+                beamCtx.moveTo(crack.x, startY);
+                
+                // 添加一些随机弯曲
+                const midX = crack.x + (endX - crack.x) * 0.5;
+                const midY = startY + (clampedEndY - startY) * 0.5;
+                const controlX = midX + (Math.random() - 0.5) * 8;
+                const controlY = midY + (Math.random() - 0.5) * 8;
+                
+                beamCtx.quadraticCurveTo(controlX, controlY, endX, clampedEndY);
+                beamCtx.stroke();
+            });
+        }
+        
+        // 添加压碎区域
+        function addCrushedZone() {
+            const scaleFactor = Math.min(1, beamCanvas.width / beam.length);
+            const scaledLength = beam.length * scaleFactor;
+            const scaledHeight = beam.height * scaleFactor;
+            
+            const beamX = (beamCanvas.width - scaledLength) / 2;
+            const beamY = (beamCanvas.height - scaledHeight) / 2;
+            
+            // 计算变形因子
+            const deflectionFactor = beam.load / beam.maxLoad;
+            
+            // 在受压区生成压碎区域（梁顶部中间）
+            const centerX = beamX + scaledLength / 2;
+            const zoneX = centerX - 20 + Math.random() * 40;
+            
+            // 计算压碎区域的位置（从变形后的梁顶部开始）
+            const yOffset = getDeflectionCurve(zoneX, beamX, scaledLength) * deflectionFactor;
+            const zoneY = beamY + yOffset + Math.random() * 15;
+            
+            const size = 10 + Math.random() * 20;
+            
+            beam.crushedZones.push({
+                x: zoneX,
+                y: zoneY,
+                size: size
+            });
+        }
+        
+        // 绘制压碎区域
+        function drawCrushedZones(beamX, beamY, length, height) {
+            beamCtx.fillStyle = 'rgba(231, 76, 60, 0.6)';
+            
+            beam.crushedZones.forEach(zone => {
+                // 绘制压碎区域的裂纹效果
+                beamCtx.beginPath();
+                beamCtx.arc(zone.x, zone.y, zone.size, 0, Math.PI * 2);
+                beamCtx.fill();
+                
+                // 绘制裂纹线
+                beamCtx.strokeStyle = 'rgba(150, 40, 27, 0.8)';
+                beamCtx.lineWidth = 1.2;
+                
+                for (let i = 0; i < 4; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const length = zone.size * 0.8;
+                    const endX = zone.x + Math.cos(angle) * length;
+                    const endY = zone.y + Math.sin(angle) * length;
+                    
+                    beamCtx.beginPath();
+                    beamCtx.moveTo(zone.x, zone.y);
+                    beamCtx.lineTo(endX, endY);
+                    beamCtx.stroke();
+                }
+            });
+        }
+        
+        // 绘制破坏过程标注
+        function drawProcessAnnotations() {
+            const scaleFactor = Math.min(1, beamCanvas.width / beam.length);
+            const scaledLength = beam.length * scaleFactor;
+            const scaledHeight = beam.height * scaleFactor;
+            
+            const beamX = (beamCanvas.width - scaledLength) / 2;
+            const beamY = (beamCanvas.height - scaledHeight) / 2;
+            
+            // 计算变形因子
+            const deflectionFactor = beam.load / beam.maxLoad;
+            const yOffset = getDeflectionCurve(beamX + scaledLength/2, beamX, scaledLength) * deflectionFactor;
+            const deformedBottomY = beamY + scaledHeight + yOffset;
+            const deformedTopY = beamY + yOffset;
+            
+            beamCtx.fillStyle = '#2c3e50';
+            beamCtx.font = '12px Arial';
+            
+            // 根据加载进度添加标注
+            if (beam.load > 25) {
+                // 裂缝出现标注
+                if (beam.failureMode === "少筋破坏") {
+                    beamCtx.fillText('裂缝出现 → 钢筋屈服', beamX + scaledLength/2 - 60, deformedBottomY - 20);
+                } else {
+                    beamCtx.fillText('裂缝出现并不断开展', beamX + scaledLength/2 - 60, deformedBottomY - 20);
+                }
+            }
+            
+            if (beam.load > 70) {
+                // 钢筋屈服标注或混凝土压碎标注
+                if (beam.failureMode === "超筋破坏") {
+                    beamCtx.fillStyle = '#e67e22';
+                    beamCtx.fillText('混凝土压碎（钢筋未屈服）', beamX + scaledLength/2 - 70, deformedTopY + 20);
+                } else if (beam.failureMode === "少筋破坏") {
+                    beamCtx.fillStyle = '#e74c3c';
+                    beamCtx.fillText('钢筋屈服（梁已破坏）', beamX + scaledLength/2 - 50, deformedBottomY - 40);
+                } else {
+                    beamCtx.fillStyle = '#e67e22';
+                    beamCtx.fillText('钢筋屈服', beamX + scaledLength/2 - 30, deformedBottomY - 40);
+                }
+            }
+            
+            if (beam.load > 90 && beam.failureMode !== "少筋破坏") {
+                // 混凝土压碎标注（少筋破坏不显示）
+                beamCtx.fillStyle = '#e74c3c';
+                beamCtx.fillText('混凝土压碎', beamX + scaledLength/2 - 40, deformedTopY + 20);
+            }
+        }
+        
+        // 绘制破坏状态
+        function drawFailure() {
+            const scaleFactor = Math.min(1, beamCanvas.width / beam.length);
+            const scaledLength = beam.length * scaleFactor;
+            const scaledHeight = beam.height * scaleFactor;
+            
+            const beamX = (beamCanvas.width - scaledLength) / 2;
+            const beamY = (beamCanvas.height - scaledHeight) / 2;
+            
+            // 绘制破坏文字
+            beamCtx.fillStyle = '#e74c3c';
+            beamCtx.font = 'bold 16px Arial';
+            
+            if (beam.failureMode === "适筋破坏") {
+                beamCtx.fillText('适筋破坏: 钢筋先屈服，然后混凝土压碎', beamX + scaledLength / 2 - 120, beamY - 20);
+            } else if (beam.failureMode === "超筋破坏") {
+                beamCtx.fillText('超筋破坏: 混凝土压碎而钢筋未屈服', beamX + scaledLength / 2 - 120, beamY - 20);
+            } else if (beam.failureMode === "少筋破坏") {
+                beamCtx.fillText('少筋破坏: 混凝土一开裂钢筋即屈服', beamX + scaledLength / 2 - 120, beamY - 20);
+            }
+        }
+        
+        // 初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
